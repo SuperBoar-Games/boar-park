@@ -23,8 +23,8 @@ import {
 const ts = (name: string) => timestamp(name, { mode: 'date' });
 const tstz = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
-export const USER_STATUSES = ['pending', 'active', 'disabled'] as const;
-export type UserStatus = (typeof USER_STATUSES)[number];
+const USER_STATUSES = ['pending', 'active', 'disabled'] as const;
+type UserStatus = (typeof USER_STATUSES)[number];
 
 export const users = pgTable(
     'users',

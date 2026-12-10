@@ -9,7 +9,7 @@ import { ThemeToggle } from '~/ui/ThemeToggle';
 import { ConfirmProvider, humanize, ToastProvider } from './kit';
 import { useLiveUpdates } from './live';
 
-export type Shell = {
+type Shell = {
     viewer: Viewer;
     games: { id: number; name: string; slug: string; type: string }[];
     unread: number;

@@ -1,5 +1,5 @@
 import { createMiddleware } from '@tanstack/react-start';
-import { can, canAnywhere, type Viewer } from '~/shared/viewer';
+import { can, type Viewer } from '~/shared/viewer';
 
 export class HttpError extends Error {
     constructor(
@@ -33,10 +33,6 @@ export const authedWrite = createMiddleware({ type: 'function' })
 
 export function requirePermission(viewer: Viewer, permission: string, gameId?: number): void {
     if (!can(viewer, permission, gameId)) throw new HttpError(403, `You don't have permission to do that (${permission})`);
-}
-
-export function requireAnywhere(viewer: Viewer, permission: string): void {
-    if (!canAnywhere(viewer, permission)) throw new HttpError(403, `You don't have permission to do that (${permission})`);
 }
 
 export function notFound(what: string): never {

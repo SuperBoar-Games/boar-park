@@ -26,10 +26,17 @@ function clearCookie() {
     deleteCookie(COOKIE, COOKIE_ATTRS);
 }
 
+// Idle expiry, capped by the absolute timeout, so expires_at alone decides whether a session is dead
+function nextExpiry(createdAt: number, now: number): Date {
+    return new Date(Math.min(now + IDLE_TIMEOUT_MS, createdAt + ABSOLUTE_TIMEOUT_MS));
+}
+
 export async function createSession(userId: number, impersonatorId: number | null = null): Promise<void> {
+    // Abandoned sessions are never read again, so sign-ins sweep them
+    await purgeExpiredSessions();
     const token = randomBytes(32).toString('base64url');
     const now = Date.now();
-    const expiresAt = new Date(now + IDLE_TIMEOUT_MS);
+    const expiresAt = nextExpiry(now, now);
     await db.insert(sessions).values({
         id: hashToken(token),
         userId,
@@ -40,7 +47,7 @@ export async function createSession(userId: number, impersonatorId: number | nul
     writeCookie(token, expiresAt);
 }
 
-export type SessionRow = typeof sessions.$inferSelect;
+type SessionRow = typeof sessions.$inferSelect;
 
 export async function readSession(): Promise<SessionRow | null> {
     const token = getCookie(COOKIE);
@@ -54,14 +61,14 @@ export async function readSession(): Promise<SessionRow | null> {
         .innerJoin(users, eq(users.id, sessions.userId))
         .where(and(eq(sessions.id, id), gt(sessions.expiresAt, now)));
 
-    if (row?.status !== 'active' || now.getTime() - row.session.createdAt.getTime() > ABSOLUTE_TIMEOUT_MS) {
+    if (row?.status !== 'active') {
         if (row) await db.delete(sessions).where(eq(sessions.id, id));
         clearCookie();
         return null;
     }
 
     if (now.getTime() - row.session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS) {
-        const expiresAt = new Date(now.getTime() + IDLE_TIMEOUT_MS);
+        const expiresAt = nextExpiry(row.session.createdAt.getTime(), now.getTime());
         await db.update(sessions).set({ lastSeenAt: now, expiresAt }).where(eq(sessions.id, id));
         writeCookie(token, expiresAt);
     }
@@ -78,6 +85,6 @@ export async function destroyAllSessions(userId: number): Promise<void> {
     await db.delete(sessions).where(eq(sessions.userId, userId));
 }
 
-export async function purgeExpiredSessions(): Promise<void> {
+async function purgeExpiredSessions(): Promise<void> {
     await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
 }

@@ -5,4 +5,3 @@ function sqlState(error: unknown): string | undefined {
 }
 
 export const isUniqueViolation = (error: unknown) => sqlState(error) === '23505';
-export const isCheckViolation = (error: unknown) => sqlState(error) === '23514';
