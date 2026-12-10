@@ -1,52 +1,36 @@
-name: Deploy to Production
+name: Deploy
 
-# Merging a PR into main already produces a `push` event on main, so `push`
-# alone covers the "PR merged" case. Listening for `pull_request: closed` as
-# well fired two concurrent deploys for every merge — both stopping and
-# starting the same service.
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+    workflow_run:
+        workflows: [CI]
+        types: [completed]
+        branches: [main]
+    workflow_dispatch:
 
-# Never let two deploys touch the VPS at once. Queue rather than cancel: a
-# cancelled run could be killed between `systemctl stop` and `systemctl start`.
+# Queue, never cancel: a cancelled run could stop between `systemctl stop` and `start`
 concurrency:
-  group: deploy-production
-  cancel-in-progress: false
+    group: deploy-production
+    cancel-in-progress: false
 
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    environment: production
-
-    steps:
-      - name: Deploy to VPS
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          port: ${{ secrets.VPS_PORT || 22 }}
-          command_timeout: 15m
-          script_stop: true
-          # Run from a snapshot, not in place. deploy.sh checks out the new
-          # commit, which rewrites deployment/deploy.sh on disk — and bash
-          # reads a script incrementally, so overwriting the file it is
-          # executing makes it resume at a stale byte offset in new content.
-          script: |
-            set -e
-            sudo install -m 755 /var/www/boar-park/deployment/deploy.sh /tmp/boar-park-deploy.run
-            sudo /tmp/boar-park-deploy.run production main 2>&1
-
-      # No public health check here on purpose. Cloudflare 403s GitHub Actions
-      # runner IPs, so it failed every run regardless of whether the deploy
-      # worked. deploy.sh checks the app and the nginx path from the box, which
-      # covers everything this pipeline actually controls.
-
-      - name: Report failure
-        if: failure()
-        run: |
-          echo "::error::Deployment failed. deploy.sh rolls the code back on a failed \
-          health check, but verify the service is up: \
-          journalctl -u boar-park -n 50"
+    deploy:
+        # Only after CI passed on a push to main; PR runs on main-based branches don't count
+        if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+        runs-on: ubuntu-latest
+        environment: production
+        steps:
+            # Runs a copy: deploy.sh checks out the new commit, and bash misreads a script rewritten while it runs.
+            # The health check happens on the server; Cloudflare blocks GitHub runner IPs.
+            - name: Deploy to VPS
+              uses: appleboy/ssh-action@v1.2.5
+              with:
+                  host: ${{ secrets.VPS_HOST }}
+                  username: ${{ secrets.VPS_USER }}
+                  key: ${{ secrets.VPS_SSH_KEY }}
+                  port: ${{ secrets.VPS_PORT || 22 }}
+                  command_timeout: 15m
+                  script_stop: true
+                  script: |
+                      set -e
+                      sudo install -m 755 /var/www/boar-park/deployment/deploy.sh /tmp/boar-park-deploy.run
+                      sudo /tmp/boar-park-deploy.run production main ${{ github.event.workflow_run.head_sha }} 2>&1

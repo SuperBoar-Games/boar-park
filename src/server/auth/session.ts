@@ -1,0 +1,83 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { deleteCookie, getCookie, getRequestHeader, setCookie } from '@tanstack/react-start/server';
+import { and, eq, gt, lt } from 'drizzle-orm';
+import { db } from '../db/client';
+import { sessions, users } from '../db/schema';
+import { isProduction } from '../env';
+
+// OWASP Session Management Cheat Sheet: opaque random id, HttpOnly + Secure + SameSite cookie,
+// server-side expiry, new id on login, idle and absolute timeouts.
+const COOKIE = isProduction ? '__Host-sb_session' : 'sb_session';
+const IDLE_TIMEOUT_MS = 7 * 24 * 60 * 60 * 1000;
+const ABSOLUTE_TIMEOUT_MS = 30 * 24 * 60 * 60 * 1000;
+// Refresh last_seen_at at most this often, so every request isn't a write
+const TOUCH_INTERVAL_MS = 5 * 60 * 1000;
+
+const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
+
+const COOKIE_ATTRS = { httpOnly: true, secure: isProduction, sameSite: 'lax', path: '/' } as const;
+
+function writeCookie(token: string, expires: Date) {
+    setCookie(COOKIE, token, { ...COOKIE_ATTRS, expires });
+}
+
+// A __Host- cookie must be cleared with the same Secure/Path attributes it was set with.
+function clearCookie() {
+    deleteCookie(COOKIE, COOKIE_ATTRS);
+}
+
+export async function createSession(userId: number, impersonatorId: number | null = null): Promise<void> {
+    const token = randomBytes(32).toString('base64url');
+    const now = Date.now();
+    const expiresAt = new Date(now + IDLE_TIMEOUT_MS);
+    await db.insert(sessions).values({
+        id: hashToken(token),
+        userId,
+        impersonatorId,
+        userAgent: getRequestHeader('user-agent')?.slice(0, 500) ?? null,
+        expiresAt,
+    });
+    writeCookie(token, expiresAt);
+}
+
+export type SessionRow = typeof sessions.$inferSelect;
+
+export async function readSession(): Promise<SessionRow | null> {
+    const token = getCookie(COOKIE);
+    if (!token) return null;
+
+    const id = hashToken(token);
+    const now = new Date();
+    const [row] = await db
+        .select({ session: sessions, status: users.status })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .where(and(eq(sessions.id, id), gt(sessions.expiresAt, now)));
+
+    if (row?.status !== 'active' || now.getTime() - row.session.createdAt.getTime() > ABSOLUTE_TIMEOUT_MS) {
+        if (row) await db.delete(sessions).where(eq(sessions.id, id));
+        clearCookie();
+        return null;
+    }
+
+    if (now.getTime() - row.session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS) {
+        const expiresAt = new Date(now.getTime() + IDLE_TIMEOUT_MS);
+        await db.update(sessions).set({ lastSeenAt: now, expiresAt }).where(eq(sessions.id, id));
+        writeCookie(token, expiresAt);
+    }
+    return row.session;
+}
+
+export async function destroySession(): Promise<void> {
+    const token = getCookie(COOKIE);
+    if (token) await db.delete(sessions).where(eq(sessions.id, hashToken(token)));
+    clearCookie();
+}
+
+export async function destroyAllSessions(userId: number): Promise<void> {
+    await db.delete(sessions).where(eq(sessions.userId, userId));
+}
+
+export async function purgeExpiredSessions(): Promise<void> {
+    await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
+}

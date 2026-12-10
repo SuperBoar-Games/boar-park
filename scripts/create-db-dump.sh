@@ -2,7 +2,7 @@
 
 # Database Dump Script (Excludes Sensitive User Data)
 # This script creates a PostgreSQL dump with schema and data
-# but EXCLUDES sensitive tables: users, refresh_tokens, password_resets
+# but EXCLUDES sensitive tables: users, sessions, password_resets
 
 set -e
 
@@ -34,7 +34,7 @@ PGPASSWORD="$PGPASSWORD" pg_dump \
     --if-exists \
     --create \
     --exclude-table-data=users \
-    --exclude-table-data=refresh_tokens \
+    --exclude-table-data=sessions \
     --exclude-table-data=password_resets \
     --exclude-table-data=user_game_roles \
     > "$BACKUP_FILE"
@@ -62,7 +62,7 @@ echo "  ✓ roles (legacy)"
 echo ""
 echo "Excluded (schema only, no data):"
 echo "  ✗ users"
-echo "  ✗ refresh_tokens"
+echo "  ✗ sessions"
 echo "  ✗ password_resets"
 echo "  ✗ user_game_roles"
 echo ""

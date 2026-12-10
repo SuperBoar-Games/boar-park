@@ -17,7 +17,7 @@
  */
 
 import { sql } from 'bun';
-import { hashPassword } from '../src/auth/password';
+import { hashPassword } from '../src/server/auth/password';
 
 const RESET = '\x1b[0m';
 const BOLD = '\x1b[1m';
@@ -57,20 +57,20 @@ function parseArgs(argv: string[]) {
 function generatePassword(): string {
     const alphabet = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const bytes = crypto.getRandomValues(new Uint8Array(22));
-    return Array.from(bytes, b => alphabet[b % alphabet.length]).join('');
+    return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
 }
 
 /**
  * Mutating a production database from a shell script is exactly how a stray
  * command becomes an incident, so it has to be asked for explicitly. This is a
  * guard rather than a block — bootstrapping the first admin on a new server is
- * a legitimate use (see docs/DEPLOYMENT_GUIDE.md).
+ * a legitimate use (see docs/DATABASE.md).
  */
 function guardProduction(flags: Record<string, string>) {
     if (process.env.NODE_ENV === 'production' && !flags.yes) {
         die(
             `NODE_ENV=production. Re-run with ${BOLD}--yes${RESET} if you really mean to ` +
-            `change users on the production database (${process.env.PGDATABASE}).`,
+                `change users on the production database (${process.env.PGDATABASE}).`,
         );
     }
 }
@@ -79,7 +79,7 @@ async function resolveRole(name: string) {
     const rows = await sql`SELECT id, name FROM system_roles WHERE lower(name) = lower(${name})`;
     if (rows.length === 0) {
         const all = await sql`SELECT name FROM system_roles ORDER BY id`;
-        die(`No role "${name}". Available: ${all.map((r: any) => r.name).join(', ')}`);
+        die(`No role "${name}". Available: ${all.map((r: { name: string }) => r.name).join(', ')}`);
     }
     return rows[0];
 }
@@ -88,7 +88,7 @@ async function resolveGame(slug: string) {
     const rows = await sql`SELECT id, slug FROM games WHERE slug = ${slug}`;
     if (rows.length === 0) {
         const all = await sql`SELECT slug FROM games ORDER BY id`;
-        die(`No game "${slug}". Available: ${all.map((g: any) => g.slug).join(', ')}`);
+        die(`No game "${slug}". Available: ${all.map((g: { slug: string }) => g.slug).join(', ')}`);
     }
     return rows[0];
 }
@@ -115,9 +115,8 @@ async function list() {
 
     const w = (s: string, n: number) => String(s).padEnd(n).slice(0, n);
     console.log(`${BOLD}${w('ID', 5)}${w('USERNAME', 20)}${w('EMAIL', 30)}${w('STATUS', 10)}ROLES${RESET}`);
-    for (const u of rows as any[]) {
-        const status = u.status === 'active' ? `${GREEN}${w(u.status, 10)}${RESET}`
-            : `${YELLOW}${w(u.status, 10)}${RESET}`;
+    for (const u of rows as { id: number; username: string; email: string; status: string; roles: string }[]) {
+        const status = u.status === 'active' ? `${GREEN}${w(u.status, 10)}${RESET}` : `${YELLOW}${w(u.status, 10)}${RESET}`;
         console.log(`${w(String(u.id), 5)}${w(u.username, 20)}${w(u.email, 30)}${status}${u.roles}`);
     }
 }
@@ -132,7 +131,7 @@ async function create(positional: string[], flags: Record<string, string>) {
         SELECT username, email FROM users
         WHERE lower(username) = lower(${username}) OR lower(email) = lower(${email})`;
     if (existing.length > 0) {
-        const clash = existing[0] as any;
+        const clash = existing[0] as { username: string; email: string };
         die(
             clash.username.toLowerCase() === username.toLowerCase()
                 ? `Username "${username}" is taken. To reset its password: bun run user password ${username}`
@@ -178,6 +177,7 @@ async function setPassword(positional: string[], flags: Record<string, string>) 
     const found = await sql`
         SELECT id, username FROM users WHERE lower(username) = lower(${username})`;
     if (found.length === 0) die(`No user "${username}". Run: bun run user list`);
+    const user = found[0] as { id: number; username: string };
 
     const password = flags.password || generatePassword();
     const generated = !flags.password;
@@ -189,9 +189,10 @@ async function setPassword(positional: string[], flags: Record<string, string>) 
         UPDATE users
         SET password_hash = ${passwordHash}, status = 'active',
             is_verified = true, updated_at = NOW()
-        WHERE id = ${(found[0] as any).id}`;
+        WHERE id = ${user.id}`;
+    await sql`DELETE FROM sessions WHERE user_id = ${user.id}`;
 
-    console.log(`${GREEN}✓${RESET} Password updated for ${BOLD}${(found[0] as any).username}${RESET}`);
+    console.log(`${GREEN}✓${RESET} Password updated for ${BOLD}${user.username}${RESET}`);
     reportPassword(password, generated);
 }
 

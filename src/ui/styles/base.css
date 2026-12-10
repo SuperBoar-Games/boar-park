@@ -1,0 +1,111 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 400 var(--text-md) / 1.55 var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0;
+}
+
+a {
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-ring);
+    outline-offset: 2px;
+}
+
+.wrap {
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 0 var(--sp-5);
+}
+
+.btn {
+    height: var(--control-h-lg);
+    padding: 0 var(--sp-5);
+    border-radius: var(--r-4);
+    border: 1px solid transparent;
+    font: 600 var(--text-md) var(--font-ui);
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--dur-2) var(--ease);
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--accent-fg);
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover);
+}
+
+.btn-secondary {
+    background: var(--panel);
+    color: var(--fg);
+    border-color: var(--border-strong);
+}
+
+.btn-secondary:hover {
+    background: var(--panel-hover);
+}
+
+.chip {
+    font: 600 var(--text-xs) var(--font-ui);
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--r-full);
+    white-space: nowrap;
+}
+
+.chip-highlight {
+    background: var(--highlight);
+    color: var(--highlight-fg);
+}
+
+.chip-info {
+    background: color-mix(in srgb, var(--info) 15%, transparent);
+    color: var(--info);
+}
+
+.chip-accent {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+}
+
+.theme-toggle {
+    width: var(--control-h);
+    height: var(--control-h);
+    border-radius: var(--r-3);
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+    color: var(--fg);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    background: var(--panel-hover);
+}

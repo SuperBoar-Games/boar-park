@@ -1,8 +1,10 @@
 #!/bin/bash
 #
 # Boar Park deployment.
-#   Usage: sudo ./deploy.sh [environment] [branch]
+#   Usage: sudo ./deploy.sh [environment] [branch] [commit]
 #   e.g.   sudo ./deploy.sh production main
+#          sudo ./deploy.sh production main 1a2b3c4
+#   Without a commit it deploys the tip of the branch.
 #
 # Ordering matters here. The service keeps running through fetch, install and
 # build, so anything that fails in that stretch aborts with production still up
@@ -14,6 +16,7 @@ set -euo pipefail
 
 ENVIRONMENT=${1:-production}
 BRANCH=${2:-main}
+COMMIT=${3:-}
 DEPLOY_DIR="/var/www/boar-park"
 REPO_URL="https://github.com/SuperBoar-Games/boar-park.git"
 BACKUP_DIR="/var/backups/boar-park"
@@ -21,6 +24,7 @@ SERVICE_NAME="boar-park"
 SERVICE_USER="boar-park"
 LOG_FILE="/var/log/boar-park-deploy.log"
 NGINX_SITE="/etc/nginx/sites-available/boar-park"
+SYSTEMD_UNIT="/etc/systemd/system/boar-park.service"
 HEALTH_URL="http://127.0.0.1:3000/health"
 
 # bun is not on PATH for a non-interactive SSH session from GitHub Actions
@@ -95,7 +99,16 @@ git fetch --prune origin || error "Failed to fetch from remote"
 git rev-parse --verify "origin/$BRANCH" >/dev/null 2>&1 \
     || error "origin/$BRANCH does not exist on the remote"
 
-log "Checking out $BRANCH..."
+# CI passes the commit it checked; the branch tip may already be a newer, unchecked push.
+TARGET="origin/$BRANCH"
+if [ -n "$COMMIT" ]; then
+    git cat-file -e "$COMMIT^{commit}" 2>/dev/null || error "Commit $COMMIT not found"
+    git merge-base --is-ancestor "$COMMIT" "origin/$BRANCH" \
+        || error "Commit $COMMIT is not on $BRANCH"
+    TARGET="$COMMIT"
+fi
+
+log "Checking out $BRANCH at $TARGET..."
 # The deploy directory is a build artifact, not a workspace: whatever is in
 # origin/$BRANCH wins. A plain checkout aborts on any locally modified tracked
 # file (a hand-patched script, an edit made while debugging on the box) and
@@ -104,7 +117,7 @@ if ! git diff --quiet HEAD; then
     warn "Local modifications will be discarded:"
     git diff --name-only HEAD | sed 's/^/           /' | tee -a "$LOG_FILE"
 fi
-git checkout -f -B "$BRANCH" "origin/$BRANCH" || error "Failed to check out $BRANCH"
+git checkout -f -B "$BRANCH" "$TARGET" || error "Failed to check out $TARGET"
 NEW_COMMIT=$(git rev-parse HEAD)
 log "New commit: $(git rev-parse --short HEAD)"
 
@@ -114,11 +127,9 @@ log "New commit: $(git rev-parse --short HEAD)"
 log "Installing dependencies..."
 bun install --no-progress || error "bun install failed — production unchanged"
 
-log "Building backend..."
-bun run build || error "Backend build failed — production unchanged"
-
-log "Building frontend..."
-bun run build:client || error "Frontend build failed — production unchanged"
+# Builds into .output; the service runs .output-live, which is only swapped while stopped.
+log "Building..."
+bun run build || error "Build failed — production unchanged"
 
 # -------------------------------------------------------------------- nginx --
 # The site config lives in the repo; without this step it silently drifts from
@@ -145,15 +156,23 @@ log "Stopping service..."
 systemctl stop "$SERVICE_NAME" || warn "Service was not running"
 
 log "Running database migrations..."
-if [ -x "$DEPLOY_DIR/scripts/run-migrations.sh" ]; then
-    if ! "$DEPLOY_DIR/scripts/run-migrations.sh" 2>&1 | tee -a "$LOG_FILE"; then
-        systemctl start "$SERVICE_NAME" || true
-        error "Migration failed. Schema is unchanged (migrations are transactional).
+if ! bun run db:migrate 2>&1 | tee -a "$LOG_FILE"; then
+    systemctl start "$SERVICE_NAME" || true
+    error "Migration failed. Schema is unchanged (migrations run in one transaction).
        Old code restarted. To restore the database anyway:
          sudo -u postgres psql -f $DB_BACKUP_FILE"
-    fi
-else
-    warn "scripts/run-migrations.sh not found or not executable — skipping migrations"
+fi
+
+log "Swapping in the new build..."
+rm -rf .output-live.prev
+[ -d .output-live ] && mv .output-live .output-live.prev
+mv .output .output-live
+
+if ! cmp -s "$DEPLOY_DIR/deployment/$SERVICE_NAME.service" "$SYSTEMD_UNIT"; then
+    log "systemd unit changed — installing"
+    [ -f "$SYSTEMD_UNIT" ] && cp "$SYSTEMD_UNIT" "$BACKUP_DIR/$SERVICE_NAME-$TIMESTAMP.service"
+    cp "$DEPLOY_DIR/deployment/$SERVICE_NAME.service" "$SYSTEMD_UNIT"
+    systemctl daemon-reload
 fi
 
 log "Setting permissions..."
@@ -195,7 +214,17 @@ if [ "$HEALTHY" -ne 1 ]; then
     systemctl stop "$SERVICE_NAME" || true
     git reset --hard "$PREV_COMMIT" || warn "git rollback failed"
     bun install --no-progress || warn "rollback install failed"
-    bun run build && bun run build:client || warn "rollback build failed"
+    if [ -d .output-live.prev ]; then
+        rm -rf .output-live
+        mv .output-live.prev .output-live
+    else
+        warn "No previous build to restore"
+    fi
+    PREV_UNIT="$BACKUP_DIR/$SERVICE_NAME-$TIMESTAMP.service"
+    if [ -f "$PREV_UNIT" ]; then
+        cp "$PREV_UNIT" "$SYSTEMD_UNIT"
+        systemctl daemon-reload
+    fi
     chown -R "$SERVICE_USER:$SERVICE_USER" "$DEPLOY_DIR" || true
     systemctl start "$SERVICE_NAME" || true
     sleep 3
@@ -220,5 +249,6 @@ prune_old() {
 prune_old 'db-backup-*.sql'
 prune_old 'files-backup-*.tar.gz'
 prune_old 'nginx-boar-park-*.conf'
+prune_old 'boar-park-*.service'
 
 log "Deployed $(cd "$DEPLOY_DIR" && git rev-parse --short HEAD) to $ENVIRONMENT"

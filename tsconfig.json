@@ -1,0 +1,33 @@
+{
+    "include": [
+        "src/routes",
+        "src/router.tsx",
+        "src/start.ts",
+        "src/routeTree.gen.ts",
+        "src/ui",
+        "src/server",
+        "src/shared",
+        "scripts/db-migrate.ts",
+        "vite.config.ts",
+        "drizzle.config.ts"
+    ],
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "jsx": "react-jsx",
+        "types": ["vite/client", "bun-types"],
+        "paths": { "~/*": ["./src/*"] },
+        "allowImportingTsExtensions": true,
+        "verbatimModuleSyntax": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "strict": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUncheckedIndexedAccess": true,
+        "noUncheckedSideEffectImports": true
+    }
+}

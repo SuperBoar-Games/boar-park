@@ -1,11 +1,11 @@
 {
-  "name": "Boar Park",
-  "short_name": "Boar Park",
-  "description": "Boar Park game management",
+  "name": "Superboar Admin",
+  "short_name": "Superboar",
+  "description": "Superboar Games admin",
   "start_url": "/admin",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#0b1124",
+  "theme_color": "#0b1124",
   "orientation": "any",
   "icons": [
     {
