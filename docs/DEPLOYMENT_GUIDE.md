@@ -27,12 +27,15 @@ no longer exists; it stops before touching the running site. Before the first de
 - Update `/var/www/boar-park/.env` from `.env.example`: `APP_URL` is required, `HOST` should be
   `127.0.0.1`, and `JWT_*` and `CORS_ORIGIN` can go.
 
-Then run the new script by hand once:
+Then, before merging, deploy the branch by hand once with the branch's own script:
 
 ```bash
-sudo install -m 755 /var/www/boar-park/deployment/deploy.sh /tmp/boar-park-deploy.run
-sudo /tmp/boar-park-deploy.run production main
+cd /var/www/boar-park && sudo git fetch origin
+sudo git show origin/<branch>:deployment/deploy.sh | sudo install -m 755 /dev/stdin /tmp/boar-park-deploy.run
+sudo /tmp/boar-park-deploy.run production <branch>
 ```
+
+After that the server holds the new script, and merging deploys `main` as usual.
 
 ## New server
 
