@@ -26,7 +26,6 @@ function clearCookie() {
     deleteCookie(COOKIE, COOKIE_ATTRS);
 }
 
-// Idle expiry, capped by the absolute timeout, so expires_at alone decides whether a session is dead
 function nextExpiry(createdAt: number, now: number): Date {
     return new Date(Math.min(now + IDLE_TIMEOUT_MS, createdAt + ABSOLUTE_TIMEOUT_MS));
 }

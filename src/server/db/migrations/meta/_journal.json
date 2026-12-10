@@ -36,6 +36,13 @@
       "when": 1796898367225,
       "tag": "0004_drop_schema_migrations",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796926530843,
+      "tag": "0005_fix_key_column_order",
+      "breakpoints": true
     }
   ]
 }
