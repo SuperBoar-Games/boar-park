@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { can, canAnywhere, isAdmin, type Viewer } from './viewer';
+import { can, isAdmin, type Viewer } from './viewer';
 
 const base: Viewer = {
     id: 1,
@@ -42,14 +42,6 @@ describe('can', () => {
     test('missing permission is denied', () => {
         expect(can(editorOnGame1, 'cards:delete', 1)).toBe(false);
         expect(can(base, 'users:read')).toBe(false);
-    });
-});
-
-describe('canAnywhere', () => {
-    test('true when any game grants it', () => {
-        expect(canAnywhere(editorOnGame1, 'talkies:read')).toBe(true);
-        expect(canAnywhere(editorOnGame1, 'users:read')).toBe(false);
-        expect(canAnywhere(admin, 'users:read')).toBe(true);
     });
 });
 

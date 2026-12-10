@@ -12,7 +12,7 @@ export const FILE_TYPES = {
 } as const;
 export type FileType = keyof typeof FILE_TYPES;
 
-export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 // Never stored: types a browser could execute if the file were ever served inline
 const FORBIDDEN_EXT = new Set(['.html', '.htm', '.shtml', '.xhtml', '.svg', '.xml', '.js', '.mjs', '.cjs']);
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp']);

@@ -5,7 +5,7 @@ import { PixelIcon } from '~/ui/PixelIcon';
 
 // ---------- Page header with breadcrumbs ----------
 
-export type Crumb = { label: string; to: LinkProps['to']; params?: LinkProps['params'] };
+type Crumb = { label: string; to: LinkProps['to']; params?: LinkProps['params'] };
 
 export function PageHeader({ title, description, actions, crumbs }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; crumbs?: Crumb[] }) {
     return (

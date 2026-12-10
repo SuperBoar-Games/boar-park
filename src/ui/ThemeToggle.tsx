@@ -1,6 +1,6 @@
 import { PixelIcon } from './PixelIcon';
 
-export const THEME_KEY = 'theme';
+const THEME_KEY = 'theme';
 
 // Runs inline in <head> before first paint so a saved choice never flashes the
 // other scheme. Old admin builds stored 'slate-dark' / 'slate-light'.

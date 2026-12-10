@@ -152,11 +152,6 @@ a.btn {
     color: var(--warning);
 }
 
-.chip-danger {
-    background: color-mix(in srgb, var(--danger) 14%, transparent);
-    color: var(--danger);
-}
-
 .chip-muted {
     background: var(--panel-active);
     color: var(--fg-muted);
@@ -355,8 +350,7 @@ a.btn {
     color: var(--fg);
 }
 
-.nav-item[aria-current="page"],
-.nav-item.is-active {
+.nav-item[aria-current="page"] {
     background: var(--accent-soft);
     color: var(--accent-text);
     font-weight: 600;
@@ -1619,11 +1613,6 @@ a.inbox-item:hover {
 .matrix .res {
     white-space: nowrap;
     font-weight: 600;
-}
-
-.matrix .res.is-child {
-    padding-left: var(--sp-8);
-    font-weight: 400;
 }
 
 .perm-boxes {

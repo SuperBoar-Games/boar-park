@@ -13,7 +13,7 @@ import { publish } from '../events';
 import { sendResetEmail } from '../mail';
 import { notify } from '../notify';
 
-export type Result = { ok: true } | { ok: false; error: string };
+type Result = { ok: true } | { ok: false; error: string };
 
 export const getViewer = createServerFn({ method: 'GET' }).handler(async () => {
     const session = await readSession();
