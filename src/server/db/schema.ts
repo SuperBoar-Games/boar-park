@@ -137,7 +137,7 @@ export const userGameRoles = pgTable(
     (t) => [
         foreignKey({ columns: [t.gameId], foreignColumns: [games.id], name: 'user_game_roles_game_id_fkey' }).onDelete('cascade'),
         foreignKey({ columns: [t.userId], foreignColumns: [users.id], name: 'user_game_roles_user_id_fkey' }).onDelete('cascade'),
-        unique('user_game_roles_user_id_game_id_role_id_key').on(t.userId, t.roleId, t.gameId),
+        unique('user_game_roles_user_id_game_id_role_id_key').on(t.userId, t.gameId, t.roleId),
     ],
 );
 
@@ -171,7 +171,7 @@ export const heroes = pgTable(
     (t) => [
         index('idx_heroes_game_id').using('btree', t.gameId.asc().nullsLast().op('int8_ops')),
         foreignKey({ columns: [t.gameId], foreignColumns: [games.id], name: 'heroes_game_id_fkey' }).onDelete('cascade'),
-        unique('heroes_game_id_name_key').on(t.name, t.gameId),
+        unique('heroes_game_id_name_key').on(t.gameId, t.name),
     ],
 );
 
@@ -247,7 +247,7 @@ export const cardTags = pgTable(
         index('idx_card_tags_tag_id').using('btree', t.tagId.asc().nullsLast().op('int8_ops')),
         foreignKey({ columns: [t.cardId], foreignColumns: [cards.id], name: 'card_tags_card_id_fkey' }).onDelete('cascade'),
         foreignKey({ columns: [t.tagId], foreignColumns: [tags.id], name: 'card_tags_tag_id_fkey' }).onDelete('cascade'),
-        primaryKey({ columns: [t.tagId, t.cardId], name: 'card_tags_pkey' }),
+        primaryKey({ columns: [t.cardId, t.tagId], name: 'card_tags_pkey' }),
     ],
 );
 
@@ -267,7 +267,7 @@ export const cardFiles = pgTable(
     (t) => [
         index('idx_card_files_card_id').using('btree', t.cardId.asc().nullsLast().op('int4_ops')),
         foreignKey({ columns: [t.cardId], foreignColumns: [cards.id], name: 'card_files_card_id_fkey' }).onDelete('cascade'),
-        unique('card_files_card_id_file_type_key').on(t.fileType, t.cardId),
+        unique('card_files_card_id_file_type_key').on(t.cardId, t.fileType),
         check('card_files_file_type_check', sql`file_type = ANY (ARRAY[1, 2, 3])`),
     ],
 );
