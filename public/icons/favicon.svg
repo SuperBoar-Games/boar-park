@@ -1,14 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Superboar">
-  <rect width="64" height="64" rx="14" fill="#111114"/>
-  <g transform="translate(32 34)">
-    <g transform="rotate(-17)">
-      <rect x="-9.5" y="-16" width="19" height="30" rx="3.2" fill="#44444e" stroke="#60606c" stroke-width="1.4"/>
-    </g>
-    <g>
-      <rect x="-9.5" y="-16" width="19" height="30" rx="3.2" fill="#44444e" stroke="#60606c" stroke-width="1.4"/>
-    </g>
-    <g transform="rotate(17)">
-      <rect x="-9.5" y="-16" width="19" height="30" rx="3.2" fill="#cfa650" stroke="#eece8a" stroke-width="1.4"/>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 53.5 150 150" shape-rendering="crispEdges" role="img" aria-label="Superboar">
+  <style>
+    .h { fill: #2556d9 } .e { fill: #90d6ff } .d { fill: #172d63 } .s { fill: #ffb74d } .t { fill: #fff }
+    @media (prefers-color-scheme: dark) { .h { fill: #3b6cff } .d { fill: #0b1330 } }
+  </style>
+  <rect class="h" x="112" y="58" width="28" height="14"/>
+  <rect class="h" x="182" y="58" width="14" height="14"/>
+  <rect class="h" x="234" y="58" width="28" height="14"/>
+  <rect class="h" x="112" y="72" width="14" height="29"/>
+  <rect class="e" x="126" y="72" width="14" height="15"/>
+  <rect class="h" x="140" y="72" width="14" height="15"/>
+  <rect class="h" x="168" y="72" width="42" height="15"/>
+  <rect class="h" x="220" y="72" width="14" height="15"/>
+  <rect class="e" x="234" y="72" width="14" height="15"/>
+  <rect class="h" x="248" y="72" width="14" height="29"/>
+  <rect class="e" x="126" y="87" width="28" height="14"/>
+  <rect class="h" x="154" y="87" width="66" height="14"/>
+  <rect class="e" x="220" y="87" width="28" height="14"/>
+  <rect class="h" x="112" y="101" width="150" height="14"/>
+  <rect class="h" x="126" y="115" width="14" height="14"/>
+  <rect class="d" x="140" y="115" width="28" height="14"/>
+  <rect class="h" x="168" y="115" width="37" height="14"/>
+  <rect class="d" x="205" y="115" width="29" height="14"/>
+  <rect class="h" x="234" y="115" width="14" height="14"/>
+  <rect class="h" x="112" y="129" width="28" height="14"/>
+  <rect class="d" x="140" y="129" width="14" height="14"/>
+  <rect class="h" x="154" y="129" width="66" height="14"/>
+  <rect class="d" x="220" y="129" width="14" height="14"/>
+  <rect class="h" x="234" y="129" width="28" height="14"/>
+  <rect class="h" x="112" y="143" width="14" height="28"/>
+  <rect class="t" x="126" y="143" width="14" height="28"/>
+  <rect class="h" x="140" y="143" width="14" height="14"/>
+  <rect class="s" x="154" y="143" width="66" height="14"/>
+  <rect class="h" x="220" y="143" width="14" height="14"/>
+  <rect class="t" x="234" y="143" width="14" height="28"/>
+  <rect class="h" x="248" y="143" width="14" height="28"/>
+  <rect class="s" x="140" y="157" width="21" height="14"/>
+  <rect class="d" x="161" y="157" width="14" height="14"/>
+  <rect class="s" x="175" y="157" width="23" height="14"/>
+  <rect class="d" x="198" y="157" width="15" height="14"/>
+  <rect class="s" x="213" y="157" width="21" height="14"/>
+  <rect class="h" x="126" y="171" width="28" height="14"/>
+  <rect class="s" x="154" y="171" width="66" height="14"/>
+  <rect class="h" x="220" y="171" width="28" height="14"/>
+  <rect class="h" x="154" y="185" width="66" height="14"/>
 </svg>

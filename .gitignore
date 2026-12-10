@@ -22,3 +22,7 @@ bkps/
 
 # Uploaded card files — user content, not source
 media/
+
+# TanStack Start / Nitro build output
+.output/
+.nitro/

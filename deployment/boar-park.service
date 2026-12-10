@@ -11,8 +11,8 @@ WorkingDirectory=/var/www/boar-park
 # Load environment from .env file
 EnvironmentFile=/var/www/boar-park/.env
 
-# Start command — adjust bun path if installed elsewhere
-ExecStart=/usr/local/bin/bun run src/index.ts
+# Runs the swapped-in copy, not .output: deploy.sh builds into .output while this keeps serving.
+ExecStart=/usr/local/bin/bun run .output-live/server/index.mjs
 
 # Restart policy
 Restart=always

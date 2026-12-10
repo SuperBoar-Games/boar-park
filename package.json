@@ -1,35 +1,43 @@
 {
-  "name": "boar-park",
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "bun run --watch src/index.ts",
-    "dev:client": "vite",
-    "start": "bun run src/index.ts",
-    "build": "bun build src/index.ts --outdir dist --target=bun",
-    "build:client": "vite build",
-    "user": "bun run scripts/user.ts"
-  },
-  "dependencies": {
-    "@tanstack/react-query": "^5.90.20",
-    "@tanstack/react-query-devtools": "^5.91.3",
-    "archiver": "^7.0.1",
-    "argon2": "^0.44.0",
-    "jose": "^6.0.10",
-    "nodemailer": "^8.0.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-router-dom": "^7.13.0",
-    "web-push": "^3.6.7"
-  },
-  "devDependencies": {
-    "@types/archiver": "^7.0.0",
-    "@types/nodemailer": "^7.0.9",
-    "@types/react": "^19.2.11",
-    "@types/react-dom": "^19.2.3",
-    "@types/web-push": "^3.6.4",
-    "@vitejs/plugin-react": "^5.1.4",
-    "bun-types": "latest",
-    "vite": "^7.3.1"
-  }
+    "name": "boar-park",
+    "version": "1.0.0",
+    "type": "module",
+    "scripts": {
+        "dev": "bun --bun vite dev",
+        "build": "NODE_ENV=production bun --bun vite build",
+        "start": "bun run .output/server/index.mjs",
+        "typecheck": "tsc --noEmit",
+        "lint": "biome check .",
+        "format": "biome check --write .",
+        "test": "bun test",
+        "db:generate": "drizzle-kit generate",
+        "db:migrate": "bun run scripts/db-migrate.ts",
+        "user": "bun run scripts/user.ts"
+    },
+    "dependencies": {
+        "@tanstack/react-router": "1.171.0",
+        "@tanstack/react-start": "1.170.1",
+        "archiver": "^7.0.1",
+        "drizzle-orm": "^0.45.4",
+        "nodemailer": "^8.0.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "web-push": "^3.6.7",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "^2.6.10",
+        "@types/archiver": "^7.0.0",
+        "@types/nodemailer": "^7.0.9",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "@types/web-push": "^3.6.4",
+        "@vitejs/plugin-react": "^6.0.1",
+        "bun-types": "latest",
+        "drizzle-kit": "^0.31.11",
+        "nitro": "3.0.260610-beta",
+        "postgres": "^4.3.0",
+        "typescript": "^6.0.2",
+        "vite": "^8.4.2"
+    }
 }
